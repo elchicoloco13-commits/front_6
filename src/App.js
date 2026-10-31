@@ -1,0 +1,53 @@
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+
+import "bootstrap/dist/css/bootstrap.min.css";
+import './App.css';
+
+// Components
+import Header from './components/Header';
+import Footer from './components/Footer';
+
+// Pages
+import Home from './pages/Home';
+import Works from './pages/Works';
+import Blog from './pages/Blog';
+import Contact from './pages/Contact';
+import BlogSingle from './pages/BlogSingle';
+import Placements from './pages/Placements';
+import PlacementSingle from './pages/PlacementSingle';
+import ElementArchive from './pages/ElementArchive';
+import Articles from './pages/Articles';
+import ArticleSingle from './pages/ArticleSingle';
+
+// Vježbe
+import Posts from './components/vjezbe/Posts';
+import Users from './components/vjezbe/Users';
+import Recipes from './components/vjezbe/Recipes';
+
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Header />
+      
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/works" element={<Works />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/users" element={<Users />} />
+        <Route path="/recipes" element={<Recipes />} />
+        <Route path="/blog/:slug" element={<BlogSingle />} />
+        <Route path="/placements" element={<Placements />} />
+        <Route path="/placements/:id" element={<PlacementSingle />} />
+        <Route path="/elements/:slug" element={<ElementArchive />} />
+        <Route path="/posts" element={<Articles />} />
+        <Route path="/articles/:id" element={<ArticleSingle />} />
+      </Routes>
+
+      <Footer />
+    </BrowserRouter>
+  );
+}
+
+export default App;
