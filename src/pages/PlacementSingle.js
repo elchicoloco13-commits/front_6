@@ -12,7 +12,8 @@ export default function PlacementSingle() {
 
   useEffect(() => {
     setLoading(true);
-    // 1. Fetch the placement
+    setError(null);
+
     fetch(`${API}/zodiac_placement/${id}?_embed`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -20,46 +21,80 @@ export default function PlacementSingle() {
       })
       .then((data) => {
         setPlacement(data);
-        // 2. Fetch posts that mention this placement (derived connection)
-        //    Via the placement's tag slug, if it exists
-        const tagSlug = data.slug; // adjust if your tag slug differs
-        return fetch(`${API}/posts?tags=${tagSlug}&per_page=10`)
-          .then((r) => (r.ok ? r.json() : []))
-          .catch(() => []);
+        const terms = (data._embedded?.["wp:term"] || []).flat();
+        const elementTerm = terms.find((t) => t.taxonomy === "element");
+
+        // Try tag lookup by slug
+        return fetch(`${API}/tags?slug=${data.slug}`)
+          .then((res) => res.json())
+          .then((tagResults) => {
+            if (tagResults.length > 0) {
+              // Tag exists — fetch posts with its ID
+              return fetch(
+                `${API}/posts?tags=${tagResults[0].id}&per_page=10&_embed`
+              )
+                .then((res) => res.json())
+                .then((posts) => {
+                  if (posts.length > 0) {
+                    setRelatedPosts(posts);
+                    return;
+                  }
+                  // Tag exists but no posts — fall back to element
+                  return fetchByElement(elementTerm);
+                });
+            }
+            // No tag with this slug — fall back to element
+            return fetchByElement(elementTerm);
+          });
       })
-      .then((posts) => setRelatedPosts(posts))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
+
+    function fetchByElement(elementTerm) {
+      if (!elementTerm) {
+        setRelatedPosts([]);
+        return;
+      }
+      return fetch(
+        `${API}/posts?element=${elementTerm.id}&per_page=10&_embed`
+      )
+        .then((res) => res.json())
+        .then(setRelatedPosts);
+    }
   }, [id]);
 
   if (loading) return <p>Loading…</p>;
   if (error) return <p>Error: {error}</p>;
   if (!placement) return <p>Not found.</p>;
 
-  const { title, content, acf, _embedded } = placement;
+  const { title, content, _embedded } = placement;
   const terms = (_embedded?.["wp:term"] || []).flat();
+  const elements = terms.filter((t) => t.taxonomy === "element");
+  const modalities = terms.filter((t) => t.taxonomy === "modality");
+  const purity = terms.find((t) => t.taxonomy === "purity");
 
   return (
     <div className="container py-5">
       <Link to="/placements">&larr; Back to all placements</Link>
 
-      <h1 className="display-4 mt-3">
-        {acf?.symbol && <span className="me-2">{acf.symbol}</span>}
-        {title.rendered}
-      </h1>
+      <h1
+        className="display-4 mt-3"
+        dangerouslySetInnerHTML={{ __html: title.rendered }}
+      />
 
-      <p className="lead text-muted">
-        {acf?.placement_type?.label || acf?.placement_type || "—"}
-      </p>
+      {purity && <p className="lead text-muted">{purity.name}</p>}
 
       <div className="mb-3">
-        {terms
-          .filter((t) => t.taxonomy === "element" || t.taxonomy === "modality")
-          .map((t) => (
-            <span key={t.id} className="badge bg-secondary me-1">
-              {t.name}
-            </span>
-          ))}
+        {elements.map((t) => (
+          <span key={t.id} className="badge bg-success me-1">
+            {t.name}
+          </span>
+        ))}
+        {modalities.map((t) => (
+          <span key={t.id} className="badge bg-warning text-dark me-1">
+            {t.name}
+          </span>
+        ))}
       </div>
 
       <div
@@ -70,12 +105,12 @@ export default function PlacementSingle() {
       <hr className="my-5" />
       <h3>Mentioned in these posts</h3>
       {relatedPosts.length === 0 ? (
-        <p className="text-muted">No related posts yet.</p>
+        <p className="text-muted">No related posts found.</p>
       ) : (
         <ul>
           {relatedPosts.map((p) => (
             <li key={p.id}>
-              <Link to={`/posts/${p.id}`}>
+              <Link to={`/articles/${p.id}`}>
                 <span dangerouslySetInnerHTML={{ __html: p.title.rendered }} />
               </Link>
             </li>

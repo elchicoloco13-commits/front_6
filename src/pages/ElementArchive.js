@@ -2,107 +2,171 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 
 const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
+const PER_PAGE = 5;
 
 export default function ElementArchive() {
-  const { slug } = useParams(); // e.g. "fire", "water"
-  const [placements, setPlacements] = useState([]);
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const { slug } = useParams();
+
+  const [elementId, setElementId] = useState(null);
   const [error, setError] = useState(null);
 
+  const [placements, setPlacements] = useState([]);
+  const [placementPage, setPlacementPage] = useState(1);
+  const [placementTotalPages, setPlacementTotalPages] = useState(1);
+
+  const [posts, setPosts] = useState([]);
+  const [postPage, setPostPage] = useState(1);
+  const [postTotalPages, setPostTotalPages] = useState(1);
+
+  const [loading, setLoading] = useState(true);
+
+  // Step 1 — resolve the element slug to its ID
   useEffect(() => {
     setLoading(true);
+    setError(null);
+    setPlacements([]);
+    setPosts([]);
+    setPlacementPage(1);
+    setPostPage(1);
 
-    // 1. Find the element term by slug (to get its ID)
     fetch(`${API}/element?slug=${slug}`)
       .then((res) => {
-        if (!res.ok) throw new Error(`Element not found: ${res.status}`);
+        if (!res.ok) throw new Error(`Element fetch failed: ${res.status}`);
         return res.json();
       })
       .then((terms) => {
         if (!terms.length) throw new Error(`No element with slug "${slug}"`);
-        const elementId = terms[0].id;
-
-        // 2. Fetch both fibers in parallel — the SAME projection
-        return Promise.all([
-          fetch(`${API}/zodiac_placement?element=${elementId}&per_page=100&_embed`).then((r) =>
-            r.ok ? r.json() : []
-          ),
-          fetch(`${API}/posts?element=${elementId}&per_page=100&_embed`).then((r) =>
-            r.ok ? r.json() : []
-          ),
-        ]);
+        setElementId(terms[0].id);
       })
-      .then(([placementData, postData]) => {
-        setPlacements(placementData);
-        setPosts(postData);
-      })
-      .catch((err) => setError(err.message))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
   }, [slug]);
 
-  if (loading) return <p>Loading {slug}…</p>;
-  if (error) return <p>Error: {error}</p>;
+  // Step 2 — fetch placements for current placement page
+  useEffect(() => {
+    if (!elementId) return;
+    fetch(
+      `${API}/zodiac_placement?element=${elementId}&per_page=${PER_PAGE}&page=${placementPage}&_embed`
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error(`Placements: ${res.status}`);
+        setPlacementTotalPages(
+          parseInt(res.headers.get("X-WP-TotalPages") || "1", 10)
+        );
+        return res.json();
+      })
+      .then(setPlacements)
+      .catch((err) => setError(err.message));
+  }, [elementId, placementPage]);
+
+  // Step 3 — fetch posts for current post page
+  useEffect(() => {
+    if (!elementId) return;
+    fetch(
+      `${API}/posts?element=${elementId}&per_page=${PER_PAGE}&page=${postPage}&_embed`
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error(`Posts: ${res.status}`);
+        setPostTotalPages(
+          parseInt(res.headers.get("X-WP-TotalPages") || "1", 10)
+        );
+        return res.json();
+      })
+      .then((data) => {
+        setPosts(data);
+        setLoading(false);
+      })
+      .catch((err) => {
+        setError(err.message);
+        setLoading(false);
+      });
+  }, [elementId, postPage]);
+
+  if (error) return <p className="container py-5">Error: {error}</p>;
+  if (loading && !elementId) return <p className="container py-5">Loading…</p>;
 
   return (
     <div className="container py-5">
       <h1 className="display-4 text-capitalize">{slug}</h1>
       <p className="lead text-muted">
-        Everything in the <strong>{slug}</strong> element — across{" "}
-        <em>both</em> post types.
+        Everything in the <strong>{slug}</strong> element — across both post types.
       </p>
 
       <div className="row mt-5">
-        {/* LEFT: the placements (fiber 1) */}
+        {/* Placements column */}
         <div className="col-md-6">
           <h2 className="h3">Zodiac Placements</h2>
-          <p className="text-muted small">
-            {placements.length} placement{placements.length !== 1 ? "s" : ""}
-          </p>
           {placements.length === 0 ? (
-            <p className="text-muted">No placements in this element yet.</p>
+            <p className="text-muted">No placements in this element.</p>
           ) : (
-            <ul className="list-group">
+            <ul className="list-group mb-3">
               {placements.map((p) => (
                 <li key={p.id} className="list-group-item">
                   <Link to={`/placements/${p.id}`}>
-                    {p.acf?.symbol && <span className="me-2">{p.acf.symbol}</span>}
                     <span dangerouslySetInnerHTML={{ __html: p.title.rendered }} />
                   </Link>
                 </li>
               ))}
             </ul>
           )}
+          <Pagination
+            page={placementPage}
+            totalPages={placementTotalPages}
+            onChange={setPlacementPage}
+          />
         </div>
 
-        {/* RIGHT: the posts (fiber 2) */}
+        {/* Posts column */}
         <div className="col-md-6">
           <h2 className="h3">Blog Posts</h2>
-          <p className="text-muted small">
-            {posts.length} post{posts.length !== 1 ? "s" : ""}
-          </p>
           {posts.length === 0 ? (
-            <p className="text-muted">No posts in this element yet.</p>
+            <p className="text-muted">No posts in this element.</p>
           ) : (
-            <ul className="list-group">
+            <ul className="list-group mb-3">
               {posts.map((p) => (
                 <li key={p.id} className="list-group-item">
-                  <Link to={`/posts/${p.id}`}>
+                  <Link to={`/articles/${p.id}`}>
                     <span dangerouslySetInnerHTML={{ __html: p.title.rendered }} />
                   </Link>
                 </li>
               ))}
             </ul>
           )}
+          <Pagination
+            page={postPage}
+            totalPages={postTotalPages}
+            onChange={setPostPage}
+          />
         </div>
       </div>
-
-      <hr className="my-5" />
-      <p className="text-muted small">
-        <strong>Why this page matters:</strong> the same taxonomy (<code>element</code>)
-        projects onto two different post types. That's the fiber bundle — one base space,
-        two fibers.
-      </p>
     </div>
+  );
+}
+
+// Small reusable pagination control
+function Pagination({ page, totalPages, onChange }) {
+  if (totalPages <= 1) return null;
+  return (
+    <nav className="d-flex align-items-center gap-2">
+      <button
+        className="btn btn-sm btn-outline-primary"
+        disabled={page <= 1}
+        onClick={() => onChange(page - 1)}
+      >
+        ←
+      </button>
+      <span className="small">
+        Page {page} / {totalPages}
+      </span>
+      <button
+        className="btn btn-sm btn-outline-primary"
+        disabled={page >= totalPages}
+        onClick={() => onChange(page + 1)}
+      >
+        →
+      </button>
+    </nav>
   );
 }
