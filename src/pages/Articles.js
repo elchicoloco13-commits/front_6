@@ -1,5 +1,6 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
+import "./Articles.css";
 
 const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
 const PER_PAGE = 10;
@@ -61,128 +62,171 @@ export default function Articles() {
     setTagId("");
   };
 
+  const activeCategory = categories.find((c) => String(c.id) === categoryId);
+  const activeTag = tags.find((t) => String(t.id) === tagId);
+
   return (
-    <div className="container py-5">
-      <h1 className="display-4 mb-4">Blog</h1>
+    <div className="articles-page">
+      <div className="articles-container">
+        {/* HEADER */}
+        <header className="articles-header">
+          <div className="kicker">Astropersonality</div>
+          <h1>The Blog</h1>
+          <p>Essays on astrology, cognition, and the structure of personality.</p>
+        </header>
 
-      <div className="row g-3 mb-4 align-items-end">
-        <div className="col-md-4">
-          <label className="form-label small text-muted">Category</label>
-          <select
-            className="form-select"
-            value={categoryId}
-            onChange={(e) => setCategoryId(e.target.value)}
-          >
-            <option value="">All categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name} ({c.count})
-              </option>
-            ))}
-          </select>
+        {/* FILTER TOOLBAR */}
+        <div className="articles-toolbar">
+          <div>
+            <label htmlFor="category-filter">Category</label>
+            <select
+              id="category-filter"
+              className="form-select"
+              value={categoryId}
+              onChange={(e) => setCategoryId(e.target.value)}
+            >
+              <option value="">All categories</option>
+              {categories.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name} ({c.count})
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="tag-filter">Tag</label>
+            <TagCombobox tags={tags} value={tagId} onChange={setTagId} />
+          </div>
+
+          <div style={{ display: "flex", alignItems: "flex-end" }}>
+            {(categoryId || tagId) && (
+              <button
+                type="button"
+                className="btn btn-outline-secondary w-100"
+                onClick={clearFilters}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
         </div>
 
-        <div className="col-md-4">
-          <label className="form-label small text-muted">Tag</label>
-          <TagCombobox tags={tags} value={tagId} onChange={setTagId} />
-        </div>
+        {/* ACTIVE FILTER CHIPS */}
+        {(activeCategory || activeTag) && (
+          <div className="articles-chips">
+            <span className="label">Filtering by:</span>
+            {activeCategory && (
+              <span className="chip">{activeCategory.name}</span>
+            )}
+            {activeTag && <span className="chip">#{activeTag.name}</span>}
+          </div>
+        )}
 
-        <div className="col-md-4">
-          {(categoryId || tagId) && (
-            <button className="btn btn-outline-secondary" onClick={clearFilters}>
-              Clear filters
-            </button>
-          )}
-        </div>
-      </div>
+        {/* RESULTS */}
+        {loading ? (
+          <div className="articles-state">Loading posts…</div>
+        ) : error ? (
+          <div className="articles-state error">Error: {error}</div>
+        ) : posts.length === 0 ? (
+          <div className="articles-state">No posts match these filters.</div>
+        ) : (
+          <div className="articles-grid">
+            {posts.map((post, index) => {
+              const terms = (post._embedded?.["wp:term"] || []).flat();
+              const postCategories = terms.filter(
+                (t) => t.taxonomy === "category"
+              );
+              const postTags = terms.filter((t) => t.taxonomy === "post_tag");
+              const isFeatured = index === 0 && page === 1;
 
-      {(categoryId || tagId) && (
-        <div className="mb-3">
-          <small className="text-muted me-2">Filtering by:</small>
-          {categoryId && (
-            <span className="badge bg-primary me-1">
-              {categories.find((c) => String(c.id) === categoryId)?.name}
-            </span>
-          )}
-          {tagId && (
-            <span className="badge bg-secondary me-1">
-              #{tags.find((t) => String(t.id) === tagId)?.name}
-            </span>
-          )}
-        </div>
-      )}
+              return (
+                <article
+                  key={post.id}
+                  className={`article-card${isFeatured ? " featured" : ""}`}
+                >
+                  <div className="article-card-inner">
+                    <div className="meta">
+                      <span>
+                        {new Date(post.date).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "long",
+                          day: "numeric",
+                        })}
+                      </span>
+                      {postCategories.length > 0 && (
+                        <>
+                          <span className="dot">·</span>
+                          <span>{postCategories[0].name}</span>
+                        </>
+                      )}
+                    </div>
 
-      {loading ? (
-        <p>Loading posts…</p>
-      ) : error ? (
-        <p className="text-danger">Error: {error}</p>
-      ) : posts.length === 0 ? (
-        <p className="text-muted">No posts match these filters.</p>
-      ) : (
-        <div className="row">
-          {posts.map((post) => {
-            const terms = (post._embedded?.["wp:term"] || []).flat();
-            const postCategories = terms.filter((t) => t.taxonomy === "category");
-            const postTags = terms.filter((t) => t.taxonomy === "post_tag");
-
-            return (
-              <div className="col-md-6 mb-4" key={post.id}>
-                <div className="card h-100">
-                  <div className="card-body">
-                    <Link to={`/articles/${post.id}`} className="text-decoration-none">
-                      <h2
-                        className="card-title h4"
-                        dangerouslySetInnerHTML={{ __html: post.title.rendered }}
+                    <h2>
+                      <Link
+                        to={`/articles/${post.id}`}
+                        dangerouslySetInnerHTML={{
+                          __html: post.title.rendered,
+                        }}
                       />
-                    </Link>
+                    </h2>
+
                     <div
-                      className="card-text small text-muted mb-2"
-                      dangerouslySetInnerHTML={{ __html: post.excerpt.rendered }}
+                      className="excerpt"
+                      dangerouslySetInnerHTML={{
+                        __html: post.excerpt.rendered,
+                      }}
                     />
-                    <div>
+
+                    <div className="taxonomies">
                       {postCategories.map((c) => (
-                        <span key={c.id} className="badge bg-primary me-1">
+                        <span key={c.id} className="tag-badge tag-category">
                           {c.name}
                         </span>
                       ))}
                       {postTags.map((t) => (
-                        <span
-                          key={t.id}
-                          className="badge bg-light text-dark border me-1"
-                        >
+                        <span key={t.id} className="tag-badge tag-tag">
                           #{t.name}
                         </span>
                       ))}
                     </div>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
 
-      {totalPages > 1 && (
-        <nav className="d-flex justify-content-center align-items-center gap-3 mt-4">
-          <button
-            className="btn btn-outline-primary"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-          >
-            ← Previous
-          </button>
-          <span>
-            Page <strong>{page}</strong> of <strong>{totalPages}</strong>
-          </span>
-          <button
-            className="btn btn-outline-primary"
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-          >
-            Next →
-          </button>
-        </nav>
-      )}
+                    <Link
+                      to={`/articles/${post.id}`}
+                      className="read-more"
+                    >
+                      Read more <span aria-hidden="true">→</span>
+                    </Link>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+
+        {/* PAGINATION */}
+        {totalPages > 1 && (
+          <nav className="articles-pagination">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+            >
+              ← Previous
+            </button>
+            <span className="page-info">
+              Page <strong>{page}</strong> of <strong>{totalPages}</strong>
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => p + 1)}
+            >
+              Next →
+            </button>
+          </nav>
+        )}
+      </div>
     </div>
   );
 }

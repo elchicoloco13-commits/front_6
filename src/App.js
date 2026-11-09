@@ -18,6 +18,7 @@ import PlacementSingle from './pages/PlacementSingle';
 import ElementArchive from './pages/ElementArchive';
 import Articles from './pages/Articles';
 import ArticleSingle from './pages/ArticleSingle';
+import Page from './pages/Page';
 
 // Vježbe
 import Posts from './components/vjezbe/Posts';
@@ -43,6 +44,7 @@ function App() {
         <Route path="/elements/:slug" element={<ElementArchive />} />
         <Route path="/posts" element={<Articles />} />
         <Route path="/articles/:id" element={<ArticleSingle />} />
+        <Route path="/pages/:slug" element={<Page />} />
       </Routes>
 
       <Footer />

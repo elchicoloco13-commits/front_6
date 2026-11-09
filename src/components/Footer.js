@@ -1,4 +1,5 @@
 import { Facebook, Instagram, Twitter, Linkedin } from 'react-bootstrap-icons';
+import { Link } from 'react-router-dom';
 
 
 function Footer() {
@@ -8,6 +9,8 @@ function Footer() {
         <div class="footer">
             <div class="container">
             <p>
+                <Link to="/pages/privacy-policy">Privacy Policy</Link>
+                <Link to="/pages/cookie-policy">Cookie Policy</Link>
                 <a href="https://facebook.com" target="_blank" rel="noreferrer" ><Facebook /></a>
                 <a href="https://instagram.com" target="_blank" rel="noreferrer"><Instagram /></a>
                 <a href="https://twitter.com" target="_blank" rel="noreferrer"><Twitter /></a>

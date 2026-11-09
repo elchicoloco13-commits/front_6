@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import "./ArticleSingle.css";
 
 const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
 
@@ -12,6 +13,8 @@ export default function ArticleSingle() {
 
   useEffect(() => {
     setLoading(true);
+    setError(null);
+
     fetch(`${API}/posts/${id}?_embed`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -20,7 +23,6 @@ export default function ArticleSingle() {
       .then((data) => {
         setArticle(data);
 
-        // Related posts: fetch posts sharing the same tags
         const tags = (data._embedded?.["wp:term"] || [])
           .flat()
           .filter((t) => t.taxonomy === "post_tag")
@@ -34,102 +36,116 @@ export default function ArticleSingle() {
           .then((r) => (r.ok ? r.json() : []))
           .catch(() => []);
       })
-      .then((posts) => setRelated(posts))
+      .then((posts) => setRelated(Array.isArray(posts) ? posts : []))
       .catch((err) => setError(err.message))
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <p>Loading article…</p>;
-  if (error) return <p>Error: {error}</p>;
-  if (!article) return <p>Article not found.</p>;
+  if (loading) {
+    return (
+      <div className="article-single-page">
+        <div className="article-single-container">
+          <div className="article-single-state">Loading article…</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="article-single-page">
+        <div className="article-single-container">
+          <div className="article-single-state error">Error: {error}</div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!article) {
+    return (
+      <div className="article-single-page">
+        <div className="article-single-container">
+          <div className="article-single-state">Article not found.</div>
+        </div>
+      </div>
+    );
+  }
 
   const terms = (article._embedded?.["wp:term"] || []).flat();
   const categories = terms.filter((t) => t.taxonomy === "category");
   const tags = terms.filter((t) => t.taxonomy === "post_tag");
-  const elements = terms.filter((t) => t.taxonomy === "element");
-  const modalities = terms.filter((t) => t.taxonomy === "modality");
 
   return (
-    <div className="container py-5">
-      <Link to="/posts">&larr; Back to all articles</Link>
+    <div className="article-single-page">
+      <div className="article-single-container">
+        <Link to="/posts" className="article-single-back">
+          ← Back to all articles
+        </Link>
 
-      <h1
-        className="display-4 mt-3"
-        dangerouslySetInnerHTML={{ __html: article.title.rendered }}
-      />
+        <header className="article-single-header">
+          {categories.length > 0 && (
+            <div className="kicker">{categories[0].name}</div>
+          )}
 
-      <p className="text-muted">
-        {new Date(article.date).toLocaleDateString("en-US", {
-          year: "numeric",
-          month: "long",
-          day: "numeric",
-        })}
-      </p>
+          <h1 dangerouslySetInnerHTML={{ __html: article.title.rendered }} />
 
-      {/* Categories (structural layer) */}
-      {categories.length > 0 && (
-        <div className="mb-2">
-          {categories.map((c) => (
-            <span key={c.id} className="badge bg-primary me-1">
-              {c.name}
+          <div className="meta">
+            <span>
+              {new Date(article.date).toLocaleDateString("en-US", {
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}
             </span>
-          ))}
-        </div>
-      )}
+            {categories.length > 0 && (
+              <>
+                <span className="dot">·</span>
+                <span>{categories.map((c) => c.name).join(", ")}</span>
+              </>
+            )}
+          </div>
+        </header>
 
-      {/* Elements + Modalities (shared taxonomy) */}
-      {(elements.length > 0 || modalities.length > 0) && (
-        <div className="mb-2">
-          {elements.map((t) => (
-            <Link
-              key={t.id}
-              to={`/elements/${t.slug}`}
-              className="badge bg-success me-1 text-decoration-none"
-            >
-              {t.name}
-            </Link>
-          ))}
-          {modalities.map((t) => (
-            <span key={t.id} className="badge bg-warning text-dark me-1">
-              {t.name}
-            </span>
-          ))}
-        </div>
-      )}
+        <div
+          className="article-single-content"
+          dangerouslySetInnerHTML={{ __html: article.content.rendered }}
+        />
 
-      {/* Tags (concept layer) */}
-      {tags.length > 0 && (
-        <div className="mb-4">
-          {tags.map((t) => (
-            <span key={t.id} className="badge bg-light text-dark border me-1">
-              #{t.name}
-            </span>
-          ))}
-        </div>
-      )}
+        {(categories.length > 0 || tags.length > 0) && (
+          <div className="article-single-taxonomies">
+            {categories.map((c) => (
+              <span key={c.id} className="tag-badge tag-category">
+                {c.name}
+              </span>
+            ))}
+            {tags.map((t) => (
+              <span key={t.id} className="tag-badge tag-tag">
+                #{t.name}
+              </span>
+            ))}
+          </div>
+        )}
 
-      <hr />
-
-      <div
-        className="article-content"
-        dangerouslySetInnerHTML={{ __html: article.content.rendered }}
-      />
-
-      <hr className="my-5" />
-      <h3>Related articles</h3>
-      {related.length === 0 ? (
-        <p className="text-muted">No related articles yet.</p>
-      ) : (
-        <ul>
-          {related.map((p) => (
-            <li key={p.id}>
-              <Link to={`/articles/${p.id}`}>
-                <span dangerouslySetInnerHTML={{ __html: p.title.rendered }} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+        <section className="article-single-related">
+          <h3>Related articles</h3>
+          {related.length === 0 ? (
+            <p style={{ color: "var(--ink-muted)", fontStyle: "italic" }}>
+              No related articles yet.
+            </p>
+          ) : (
+            <ul>
+              {related.map((p) => (
+                <li key={p.id}>
+                  <Link
+                    to={`/articles/${p.id}`}
+                    dangerouslySetInnerHTML={{ __html: p.title.rendered }}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
