@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
 
 const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
-const PER_PAGE = 5;
+const PER_PAGE = 6;
 
 export default function ElementArchive() {
   const { slug } = useParams();

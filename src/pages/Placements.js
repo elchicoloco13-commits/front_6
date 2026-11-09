@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
-const PER_PAGE = 10;
+const PER_PAGE = 12;
 
 export default function Placements() {
   const [placements, setPlacements] = useState([]);

@@ -1,27 +1,64 @@
-import { Facebook, Instagram, Twitter, Linkedin } from 'react-bootstrap-icons';
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
+import "./Footer.css";
 
-
-function Footer() {
-
-
-    return (
-        <div class="footer">
-            <div class="container">
-            <p>
-                <Link to="/pages/privacy-policy">Privacy Policy</Link>
-                <Link to="/pages/cookie-policy">Cookie Policy</Link>
-                <a href="https://facebook.com" target="_blank" rel="noreferrer" ><Facebook /></a>
-                <a href="https://instagram.com" target="_blank" rel="noreferrer"><Instagram /></a>
-                <a href="https://twitter.com" target="_blank" rel="noreferrer"><Twitter /></a>
-                <a href="https://linkedin.com" target="_blank" rel="noreferrer"><Linkedin /></a>
-            </p>
-            <p>
-                Copyright ©2020 All rights reserved 
-            </p>
-            </div>
+export default function Footer() {
+  return (
+    <footer className="footer-astro">
+      <div className="footer-astro-inner">
+        <div className="footer-astro-brand">
+          <div className="brand-name">Astropersonality</div>
+          <p className="brand-tagline">
+            Essays on astrology, cognition, and the structure of personality.
+          </p>
         </div>
-    )
-}
 
-export default Footer;
+        <div className="footer-astro-col">
+          <h4>Explore</h4>
+          <ul>
+            <li>
+              <Link to="/posts">Blog</Link>
+            </li>
+            <li>
+              <Link to="/placements">Placements</Link>
+            </li>
+            <li>
+              <Link to="/elements/fire">Elements</Link>
+            </li>
+          </ul>
+        </div>
+
+        <div className="footer-astro-col">
+          <h4>About</h4>
+          <ul>
+            <li>
+              <Link to="pages/about">About the project</Link>
+            </li>
+            <li>
+              <Link to="pages/about">The framework</Link>
+            </li>
+          </ul>
+        </div>
+
+        <div className="footer-astro-col">
+          <h4>Contact</h4>
+          <ul>
+            <li>
+              <a href="mailto:contact@astropersonality.com">
+                contact@astropersonality.com
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div className="footer-astro-bottom">
+        <p>© {new Date().getFullYear()} Astropersonality</p>
+        <div className="legal-links">
+          <Link to="/pages/privacy-policy">Privacy</Link>
+          <Link to="/pages/cookie-policy">Cookies</Link>
+          <Link to="/pages/terms-of-service">Terms</Link>
+        </div>
+      </div>
+    </footer>
+  );
+}

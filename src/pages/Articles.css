@@ -4,20 +4,20 @@
 
 /* --- Root variables (change these to restyle the whole page) --- */
 :root {
-  --ink: #1a1a1a;
-  --ink-soft: #4a4a4a;
-  --ink-muted: #8a8a8a;
-  --paper: #faf8f5;
-  --paper-card: #ffffff;
-  --rule: #e6e0d8;
-  --accent: #8b5a3c;
-  --accent-soft: #f0e6dc;
-  --shadow-sm: 0 1px 3px rgba(26, 26, 26, 0.06);
-  --shadow-md: 0 4px 16px rgba(26, 26, 26, 0.08);
-  --shadow-lg: 0 12px 32px rgba(26, 26, 26, 0.12);
-  --radius: 4px;
+  --ink: #ebe4d3;
+  --ink-soft: #a8a091;
+  --ink-muted: #6b6355;
+  --paper: #0e0f1a;
+  --paper-card: #161827;
+  --rule: #252838;
+  --accent: #c9a961;
+  --accent-soft: #2a2620;
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --radius: 4px;
 }
 
 /* --- Page wrapper --- */
@@ -249,7 +249,7 @@
   font-family: var(--font-serif);
   font-size: 1rem;
   line-height: 1.65;
-  color: var(--ink-soft);
+  color: var(--ink-body, #ddd5c2);
   margin-bottom: 1.25rem;
 }
 

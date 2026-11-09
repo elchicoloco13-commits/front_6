@@ -1,157 +1,181 @@
 @import url('https://fonts.googleapis.com/css2?family=Heebo:wght@100..900&display=swap');
 
-body{
-	font-family: "Heebo", sans-serif;
-	color: #21243D;
-	font-size: 16px;
+body {
+  font-family: "Inter", "Heebo", sans-serif;
+  color: var(--ink);
+  background-color: var(--paper);
+  font-size: 16px;
+  margin: 0;
+  min-height: 100vh;
 }
 
-a{
-	text-decoration: none;
+a {
+  text-decoration: none;
 }
 
-.hero{
-	padding: 118px 0;
+/* ---------- Generic hero (kept for old pages) ---------- */
+.hero {
+  padding: 118px 0;
+  color: var(--ink);
+  background: var(--paper);
 }
 
-.hero h1{
-	font-size: 44px;
-	font-weight: 600;
-	line-height: 60px;
-	margin-bottom: 40px;
-} 
-
-.hero p{
-	margin-bottom: 40px;
+.hero h1 {
+  font-size: 44px;
+  font-weight: 600;
+  line-height: 60px;
+  margin-bottom: 40px;
+  color: var(--ink);
 }
 
-.hero a{
-	background-color: #FF6464;
-	font-size: 20px;
-	font-weight: 600;
-	color: #FFF;
-	border-radius: 2px;
-	padding: 10px 20px;
-    display: inline-block;
+.hero p {
+  margin-bottom: 40px;
+  color: var(--ink-body);
 }
 
-.hero img{
-	border-radius: 50%;
+.hero a {
+  background-color: var(--accent);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--paper);
+  border-radius: 2px;
+  padding: 10px 20px;
+  display: inline-block;
 }
 
-.recent-post{
-	background-color: #EDF7FA;
-	padding: 40px 0;
+.hero img {
+  border-radius: 50%;
 }
 
-.recent-post h3, .featured-works h3{
-	font-size: 22px;
-	font-weight: 400;
+/* ---------- Recent post / featured works sections ---------- */
+.recent-post {
+  background-color: var(--paper-card);
+  padding: 40px 0;
 }
 
-.recent-post a{
-	color: #00A8CC;
+.recent-post h3,
+.featured-works h3 {
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--ink);
 }
 
-.box{
-	background-color: #FFF;
-	padding: 20px 24px;
-	border-radius: 4px;
-	box-shadow: 0px 4px 10px rgba(187,225,250,0.25);
+.recent-post a {
+  color: var(--accent);
 }
 
-.box a{
-	color: #21243D;
+/* ---------- Card box ---------- */
+.box {
+  background-color: var(--paper-card);
+  padding: 20px 24px;
+  border-radius: 4px;
+  box-shadow: var(--shadow-sm);
+  color: var(--ink-body);
 }
 
-.box h2{
-	margin-bottom: 17px;
+.box a {
+  color: var(--ink);
 }
 
-.box p{
-	margin: 0;
+.box h2 {
+  margin-bottom: 17px;
+  color: var(--ink);
 }
 
-.box .meta{
-	margin-bottom: 11px;
+.box p {
+  margin: 0;
+  color: var(--ink-body);
+}
+
+.box .meta {
+  margin-bottom: 11px;
+  color: var(--ink-soft);
 }
 
 .meta .date {
-    border-right: 1px solid;
-    padding-right: 10px;
-    margin-right: 6px;
+  border-right: 1px solid var(--rule);
+  padding-right: 10px;
+  margin-right: 6px;
 }
 
-.featured-works{
-	padding: 40px 0;
+/* ---------- Featured works ---------- */
+.featured-works {
+  padding: 40px 0;
 }
 
-.featured-works img{
-	width: 100%;
-	border-radius: 6px;
+.featured-works img {
+  width: 100%;
+  border-radius: 6px;
 }
 
-.featured-works h2 a{
-	color: #222;
+.featured-works h2 a {
+  color: var(--ink);
 }
 
-.work{
-	border-bottom: 1px solid #E0E0E0;
-    padding-bottom: 20px;
-    margin-bottom: 20px;
+.work {
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 20px;
+  margin-bottom: 20px;
 }
 
-.meta .year{
-	background-color: #142850;
-	color: #fff;
-	border-radius: 16px;
-	padding: 0px 10px;
-	font-weight: 600;
-	font-size: 18px;
-	margin-right: 26px;
+.meta .year {
+  background-color: var(--ink);
+  color: var(--paper);
+  border-radius: 16px;
+  padding: 0px 10px;
+  font-weight: 600;
+  font-size: 18px;
+  margin-right: 26px;
 }
 
-.meta .tags{
-	color: #8695A4;
-	font-size: 20px;
+.meta .tags {
+  color: var(--ink-muted);
+  font-size: 20px;
 }
 
-.footer{
-	text-align: center;
+/* ---------- Footer (old, keep for old pages) ---------- */
+.footer {
+  text-align: center;
 }
 
-.footer a{
-	font-size: 30px;
-	color: #21243D;
-	margin: 0 15px;
+.footer a {
+  font-size: 30px;
+  color: var(--ink-soft);
+  margin: 0 15px;
 }
 
-.footer p{
-	font-size: 14px;
+.footer p {
+  font-size: 14px;
+  color: var(--ink-muted);
 }
 
+/* ---------- Old bootstrap navbar overrides ---------- */
 .navbar-expand-md .navbar-nav .nav-link {
-    color: #000;
-    font-size: 20px;
-    font-weight: 500;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 500;
 }
 
-.navbar-expand-md .navbar-nav .nav-link.active{
-	color: #FF6464;
+.navbar-expand-md .navbar-nav .nav-link.active {
+  color: var(--accent);
 }
 
-.blog, .featured-works{
-	padding: 80px 0;
+/* ---------- Blog / featured ---------- */
+.blog,
+.featured-works {
+  padding: 80px 0;
 }
 
-.blog h1, .featured-works h1{
-	font-weight: 700;
+.blog h1,
+.featured-works h1 {
+  font-weight: 700;
+  color: var(--ink);
 }
 
-.featured-works h1{
-	margin-bottom: 40px;
+.featured-works h1 {
+  margin-bottom: 40px;
 }
 
-.blog .box{
-	border-bottom: 1px solid #E0E0E0;
+.blog .box {
+  border-bottom: 1px solid var(--rule);
 }

@@ -1,11 +1,14 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
+import "./components/Theme.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import './App.css';
 
 // Components
 import Header from './components/Header';
 import Footer from './components/Footer';
+import Navbar from "./components/Navbar";
+
 
 // Pages
 import Home from './pages/Home';
@@ -20,6 +23,7 @@ import Articles from './pages/Articles';
 import ArticleSingle from './pages/ArticleSingle';
 import Page from './pages/Page';
 
+
 // Vježbe
 import Posts from './components/vjezbe/Posts';
 import Users from './components/vjezbe/Users';
@@ -29,7 +33,7 @@ import Recipes from './components/vjezbe/Recipes';
 function App() {
   return (
     <BrowserRouter>
-      <Header />
+      <Navbar />
       
       <Routes>
         <Route path="/" element={<Home />} />

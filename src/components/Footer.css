@@ -1,0 +1,124 @@
+.footer-astro {
+  background: var(--paper, #faf8f5);
+  border-top: 1px solid var(--rule, #e6e0d8);
+  padding: 3.5rem 1.5rem 2rem;
+  font-family: var(--font-sans, Inter, sans-serif);
+}
+
+.footer-astro-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 3rem;
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule, #e6e0d8);
+}
+
+.footer-astro-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.footer-astro-brand .brand-name {
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-weight: 700;
+  font-size: 1.35rem;
+  color: var(--ink, #1a1a1a);
+  letter-spacing: 0.01em;
+}
+
+.footer-astro-brand .brand-tagline {
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--ink-soft, #4a4a4a);
+  line-height: 1.55;
+  max-width: 280px;
+}
+
+.footer-astro-col h4 {
+  font-family: var(--font-sans, Inter, sans-serif);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--accent, #c9a961);
+  margin: 0 0 1rem;
+}
+
+.footer-astro-col ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.footer-astro-col li {
+  margin-bottom: 0.6rem;
+}
+
+.footer-astro-col a {
+  font-size: 0.9rem;
+  color: var(--ink-soft, #4a4a4a);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.footer-astro-col a:hover {
+  color: var(--ink, #1a1a1a);
+}
+
+.footer-astro-bottom {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-top: 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-astro-bottom p {
+  font-size: 0.8rem;
+  color: var(--ink-muted, #8a8a8a);
+  margin: 0;
+  font-family: var(--font-serif, "Playfair Display", Georgia, serif);
+  font-style: italic;
+}
+
+.footer-astro-bottom .legal-links {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.footer-astro-bottom .legal-links a {
+  font-size: 0.78rem;
+  color: var(--ink-muted, #8a8a8a);
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.footer-astro-bottom .legal-links a:hover {
+  color: var(--accent, #c9a961);
+}
+
+@media (max-width: 768px) {
+  .footer-astro-inner {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+
+  .footer-astro-bottom {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .footer-astro-bottom .legal-links {
+    justify-content: center;
+  }
+}
