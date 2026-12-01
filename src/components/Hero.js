@@ -7,7 +7,7 @@ export default function Hero() {
       <div className="hero-astro-rays" aria-hidden="true" />
       <div className="hero-astro-inner">
         <img
-          src="/astropersonality-logo.png"
+          src="/tblazevic/astropersonality-logo.png"
           alt="Astropersonality logo"
           className="hero-astro-logo"
         />

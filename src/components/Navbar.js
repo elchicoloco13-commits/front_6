@@ -40,7 +40,7 @@ export default function Navbar() {
           onClick={close}
         >
           <img
-            src="/astropersonality-logo.png"
+            src="/tblazevic/astropersonality-logo.png"
             alt="Astropersonality"
           />
         </Link>
