@@ -1,9 +1,9 @@
 
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Seo from "../components/Seo";
+import { WORDPRESS_REST_API, wordpressUrl } from "../services/wordpress";
 import "./Auth.css";
-
-const API = "https://front6.edukacija.online/backend/wp-json";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -19,22 +19,25 @@ export default function Login() {
 
     try {
       // Authenticate using the WordPress JWT plugin
-      const res = await fetch(`${API}/jwt-auth/v1/token`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-      });
+      const res = await fetch(
+        wordpressUrl("jwt-auth/v1/token", {}, WORDPRESS_REST_API),
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ username, password }),
+        }
+      );
 
-      const data = await res.json();
+      const data = await res.json().catch(() => null);
 
       // Display the actual WordPress error if login fails
       if (!res.ok) {
-        throw new Error(data.message || "Login failed");
+        throw new Error(data?.message || `Login failed (${res.status})`);
       }
 
-      if (!data.token) {
+      if (!data?.token) {
         throw new Error("Login succeeded but no JWT token was returned");
       }
 
@@ -63,6 +66,11 @@ export default function Login() {
 
   return (
     <div className="auth-page">
+      <Seo
+        title="Sign In"
+        description="Sign in to your Astropersonality account to save and explore natal charts."
+        noindex
+      />
       <div className="auth-card">
         <div className="auth-kicker">Astropersonality</div>
         <h1 className="auth-title">Welcome back</h1>

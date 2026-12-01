@@ -1,5 +1,7 @@
 import { useParams } from "react-router-dom";
 import { useState, useEffect } from "react";
+import Seo, { getPostDescription } from "../components/Seo";
+import { wordpressUrl } from "../services/wordpress";
 
 function BlogSingle() {
   const { slug } = useParams();
@@ -7,10 +9,7 @@ function BlogSingle() {
   const [post, setPost] = useState();
 
   useEffect(() => {
-    fetch(
-      "https://front6.edukacija.online/backend/wp-json/wp/v2/posts?slug=" +
-        slug
-    )
+    fetch(wordpressUrl("posts", { slug }))
       .then((res) => res.json())
       .then((data) => setPost(data[0]))
       .catch((err) => console.error(err));
@@ -22,6 +21,12 @@ function BlogSingle() {
 
   return (
     <div className="container">
+      <Seo
+        title={post.yoast_head_json?.title || post.title?.rendered}
+        description={getPostDescription(post)}
+        yoast={post.yoast_head_json}
+        type="article"
+      />
       <h1>{post.title.rendered}</h1>
       <div className="row">
         <div

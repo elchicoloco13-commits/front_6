@@ -1,7 +1,13 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import Pagination from "../components/shared/Pagination";
+import Seo from "../components/Seo";
+import {
+  getWordPressTerm,
+  getWordPressTermsByTaxonomy,
+  wordpressUrl,
+} from "../services/wordpress";
 
-const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
 const PER_PAGE = 12;
 
 export default function Placements() {
@@ -13,7 +19,13 @@ export default function Placements() {
 
   useEffect(() => {
     setLoading(true);
-    fetch(`${API}/zodiac_placement?per_page=${PER_PAGE}&page=${page}&_embed`)
+    fetch(
+      wordpressUrl("zodiac_placement", {
+        per_page: PER_PAGE,
+        page,
+        _embed: true,
+      })
+    )
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const total = parseInt(res.headers.get("X-WP-TotalPages") || "1", 10);
@@ -30,14 +42,17 @@ export default function Placements() {
 
   return (
     <div className="container py-5">
+      <Seo
+        title="Zodiac Placements"
+        description="Explore zodiac placements and how planetary signs shape personality and self-understanding."
+      />
       <h1 className="display-4 text-center mb-4">Zodiac Placements</h1>
 
       <div className="row">
         {placements.map((p) => {
-          const terms = (p._embedded?.["wp:term"] || []).flat();
-          const elements = terms.filter((t) => t.taxonomy === "element");
-          const modalities = terms.filter((t) => t.taxonomy === "modality");
-          const purity = terms.find((t) => t.taxonomy === "purity");
+          const elements = getWordPressTermsByTaxonomy(p, "element");
+          const modalities = getWordPressTermsByTaxonomy(p, "modality");
+          const purity = getWordPressTerm(p, "purity");
 
           return (
             <div className="col-md-4 mb-4" key={p.id}>
@@ -71,26 +86,13 @@ export default function Placements() {
         })}
       </div>
 
-      {/* Pagination */}
-      <nav className="d-flex justify-content-center align-items-center gap-3 mt-4">
-        <button
-          className="btn btn-outline-primary"
-          disabled={page <= 1}
-          onClick={() => setPage((p) => Math.max(1, p - 1))}
-        >
-          ← Previous
-        </button>
-        <span>
-          Page <strong>{page}</strong> of <strong>{totalPages}</strong>
-        </span>
-        <button
-          className="btn btn-outline-primary"
-          disabled={page >= totalPages}
-          onClick={() => setPage((p) => p + 1)}
-        >
-          Next →
-        </button>
-      </nav>
+      <Pagination
+        page={page}
+        totalPages={totalPages}
+        onChange={setPage}
+        className="d-flex justify-content-center align-items-center gap-3 mt-4"
+        buttonClassName="btn btn-outline-primary"
+      />
     </div>
   );
 }

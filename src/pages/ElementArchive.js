@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import Pagination from "../components/shared/Pagination";
+import Seo from "../components/Seo";
+import { wordpressUrl } from "../services/wordpress";
 
-const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
 const PER_PAGE = 6;
 
 export default function ElementArchive() {
@@ -29,7 +31,7 @@ export default function ElementArchive() {
     setPlacementPage(1);
     setPostPage(1);
 
-    fetch(`${API}/element?slug=${slug}`)
+    fetch(wordpressUrl("element", { slug }))
       .then((res) => {
         if (!res.ok) throw new Error(`Element fetch failed: ${res.status}`);
         return res.json();
@@ -48,7 +50,12 @@ export default function ElementArchive() {
   useEffect(() => {
     if (!elementId) return;
     fetch(
-      `${API}/zodiac_placement?element=${elementId}&per_page=${PER_PAGE}&page=${placementPage}&_embed`
+      wordpressUrl("zodiac_placement", {
+        element: elementId,
+        per_page: PER_PAGE,
+        page: placementPage,
+        _embed: true,
+      })
     )
       .then((res) => {
         if (!res.ok) throw new Error(`Placements: ${res.status}`);
@@ -65,7 +72,12 @@ export default function ElementArchive() {
   useEffect(() => {
     if (!elementId) return;
     fetch(
-      `${API}/posts?element=${elementId}&per_page=${PER_PAGE}&page=${postPage}&_embed`
+      wordpressUrl("posts", {
+        element: elementId,
+        per_page: PER_PAGE,
+        page: postPage,
+        _embed: true,
+      })
     )
       .then((res) => {
         if (!res.ok) throw new Error(`Posts: ${res.status}`);
@@ -89,6 +101,10 @@ export default function ElementArchive() {
 
   return (
     <div className="container py-5">
+      <Seo
+        title={`${slug.charAt(0).toUpperCase()}${slug.slice(1)} Element`}
+        description={`Explore zodiac placements and articles associated with the ${slug} element.`}
+      />
       <h1 className="display-4 text-capitalize">{slug}</h1>
       <p className="lead text-muted">
         Everything in the <strong>{slug}</strong> element — across both post types.
@@ -115,6 +131,14 @@ export default function ElementArchive() {
             page={placementPage}
             totalPages={placementTotalPages}
             onChange={setPlacementPage}
+            className="d-flex align-items-center gap-2"
+            buttonClassName="btn btn-sm btn-outline-primary"
+            previousLabel="←"
+            nextLabel="→"
+            pageInfoClassName="small"
+            renderPageInfo={({ page, totalPages }) => (
+              <>Page {page} / {totalPages}</>
+            )}
           />
         </div>
 
@@ -138,35 +162,17 @@ export default function ElementArchive() {
             page={postPage}
             totalPages={postTotalPages}
             onChange={setPostPage}
+            className="d-flex align-items-center gap-2"
+            buttonClassName="btn btn-sm btn-outline-primary"
+            previousLabel="←"
+            nextLabel="→"
+            pageInfoClassName="small"
+            renderPageInfo={({ page, totalPages }) => (
+              <>Page {page} / {totalPages}</>
+            )}
           />
         </div>
       </div>
     </div>
-  );
-}
-
-// Small reusable pagination control
-function Pagination({ page, totalPages, onChange }) {
-  if (totalPages <= 1) return null;
-  return (
-    <nav className="d-flex align-items-center gap-2">
-      <button
-        className="btn btn-sm btn-outline-primary"
-        disabled={page <= 1}
-        onClick={() => onChange(page - 1)}
-      >
-        ←
-      </button>
-      <span className="small">
-        Page {page} / {totalPages}
-      </span>
-      <button
-        className="btn btn-sm btn-outline-primary"
-        disabled={page >= totalPages}
-        onClick={() => onChange(page + 1)}
-      >
-        →
-      </button>
-    </nav>
   );
 }

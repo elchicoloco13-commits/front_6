@@ -4,8 +4,6 @@ import "./components/Theme.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import './App.css';
 
-// Components
-import Header from './components/Header';
 import Footer from './components/Footer';
 import Navbar from "./components/Navbar";
 
@@ -24,18 +22,18 @@ import ArticleSingle from './pages/ArticleSingle';
 import Page from './pages/Page';
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import AstroDashboard from "./pages/AstroDashboard";
 
 
 
-// Vježbe
-import Posts from './components/vjezbe/Posts';
-import Users from './components/vjezbe/Users';
-import Recipes from './components/vjezbe/Recipes';
+// Practice pages
+import Users from "./pages/practice/Users";
+import Recipes from "./pages/practice/Recipes";
 
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/tblazevic">
       <Navbar />
       
       <Routes>
@@ -47,6 +45,7 @@ function App() {
         <Route path="/recipes" element={<Recipes />} />
         <Route path="/blog/:slug" element={<BlogSingle />} />
         <Route path="/placements" element={<Placements />} />
+        <Route path="/charts" element={<AstroDashboard />} />
         <Route path="/placements/:id" element={<PlacementSingle />} />
         <Route path="/elements/:slug" element={<ElementArchive />} />
         <Route path="/posts" element={<Articles />} />

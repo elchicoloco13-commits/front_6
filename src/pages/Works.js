@@ -1,8 +1,13 @@
 import Work from "../components/Work";
+import Seo from "../components/Seo";
 
 function Works(){
     return(
       <div class="featured-works">
+        <Seo
+          title="Works"
+          description="Explore Astropersonality projects connecting astrology, psychology, and personal insight."
+        />
         <div class="container">
           <h1>Work</h1>
         

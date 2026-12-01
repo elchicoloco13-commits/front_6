@@ -27,18 +27,10 @@
 }
 
 .navbar-astro-brand img {
-  width: 36px;
-  height: 36px;
+  width: 150px;
+  height: auto;
   object-fit: contain;
-  border-radius: 50%;
-}
-
-.navbar-astro-brand span {
-  font-family: var(--font-serif);
-  font-weight: 700;
-  font-size: 1.35rem;
-  letter-spacing: 0.01em;
-  color: var(--ink);
+  display: block;
 }
 
 .navbar-astro-links {

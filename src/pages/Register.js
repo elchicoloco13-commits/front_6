@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import Seo from "../components/Seo";
+import { WORDPRESS_REST_API, wordpressUrl } from "../services/wordpress";
 import "./Auth.css";
-
-const API = "https://front6.edukacija.online/backend/wp-json";
 
 export default function Register() {
   const navigate = useNavigate();
@@ -19,15 +19,20 @@ export default function Register() {
 
     try {
       // POST to WP REST — creates user (requires "Anyone can register" ON in WP settings)
-      const res = await fetch(`${API}/astro/v1/register`, {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ username, email, password }),
-});
+      const res = await fetch(
+        wordpressUrl("astro/v1/register", {}, WORDPRESS_REST_API),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, email, password }),
+        }
+      );
 
+      const data = await res.json().catch(() => null);
       if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Registration failed");
+        throw new Error(
+          data?.message || `Registration failed (${res.status})`
+        );
       }
 
       // Success → redirect to login
@@ -41,6 +46,11 @@ export default function Register() {
 
   return (
     <div className="auth-page">
+      <Seo
+        title="Create an Account"
+        description="Create an Astropersonality account to save and explore natal charts."
+        noindex
+      />
       <div className="auth-card">
         <div className="auth-kicker">Astropersonality</div>
         <h1 className="auth-title">Create an account</h1>
@@ -55,6 +65,7 @@ export default function Register() {
               onChange={(e) => setUsername(e.target.value)}
               required
               minLength={3}
+              maxLength={60}
               autoComplete="username"
             />
           </label>

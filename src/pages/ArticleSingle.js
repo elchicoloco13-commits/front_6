@@ -1,8 +1,11 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
+import Seo, { getPostDescription } from "../components/Seo";
+import {
+  getWordPressTermsByTaxonomy,
+  wordpressUrl,
+} from "../services/wordpress";
 import "./ArticleSingle.css";
-
-const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
 
 export default function ArticleSingle() {
   const { id } = useParams();
@@ -15,7 +18,7 @@ export default function ArticleSingle() {
     setLoading(true);
     setError(null);
 
-    fetch(`${API}/posts/${id}?_embed`)
+    fetch(wordpressUrl(`posts/${id}`, { _embed: true }))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -23,15 +26,19 @@ export default function ArticleSingle() {
       .then((data) => {
         setArticle(data);
 
-        const tags = (data._embedded?.["wp:term"] || [])
-          .flat()
-          .filter((t) => t.taxonomy === "post_tag")
-          .map((t) => t.id);
+        const tags = getWordPressTermsByTaxonomy(data, "post_tag").map(
+          (tag) => tag.id
+        );
 
         if (tags.length === 0) return [];
 
         return fetch(
-          `${API}/posts?tags=${tags.join(",")}&exclude=${data.id}&per_page=5&_embed`
+          wordpressUrl("posts", {
+            tags: tags.join(","),
+            exclude: data.id,
+            per_page: 5,
+            _embed: true,
+          })
         )
           .then((r) => (r.ok ? r.json() : []))
           .catch(() => []);
@@ -44,6 +51,12 @@ export default function ArticleSingle() {
   if (loading) {
     return (
       <div className="article-single-page">
+        <Seo
+          title={article.yoast_head_json?.title || article.title?.rendered}
+          description={getPostDescription(article)}
+          yoast={article.yoast_head_json}
+          type="article"
+        />
         <div className="article-single-container">
           <div className="article-single-state">Loading article…</div>
         </div>
@@ -71,9 +84,8 @@ export default function ArticleSingle() {
     );
   }
 
-  const terms = (article._embedded?.["wp:term"] || []).flat();
-  const categories = terms.filter((t) => t.taxonomy === "category");
-  const tags = terms.filter((t) => t.taxonomy === "post_tag");
+  const categories = getWordPressTermsByTaxonomy(article, "category");
+  const tags = getWordPressTermsByTaxonomy(article, "post_tag");
 
   return (
     <div className="article-single-page">

@@ -40,10 +40,9 @@ export default function Navbar() {
           onClick={close}
         >
           <img
-            src="/astropersonality.jfif"
+            src="/astropersonality-logo.png"
             alt="Astropersonality"
           />
-          <span>Astropersonality</span>
         </Link>
 
         <button
@@ -77,6 +76,12 @@ export default function Navbar() {
           <li>
             <NavLink to="/placements" onClick={close}>
               Placements
+            </NavLink>
+          </li>
+
+          <li>
+            <NavLink to="/charts" onClick={close}>
+              Chart Studio
             </NavLink>
           </li>
 

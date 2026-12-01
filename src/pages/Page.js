@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-
-const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
+import Seo, { getPostDescription } from "../components/Seo";
+import { wordpressUrl } from "../services/wordpress";
 
 function Page() {
   const { slug } = useParams(); // e.g. "privacy-policy"
@@ -10,7 +10,7 @@ function Page() {
 
   useEffect(() => {
     // Fetch page by slug — no hardcoded ID
-    fetch(`${API}/pages?slug=${slug}`)
+    fetch(wordpressUrl("pages", { slug }))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
@@ -27,6 +27,11 @@ function Page() {
 
   return (
     <div className="container">
+      <Seo
+        title={page.yoast_head_json?.title || page.title?.rendered}
+        description={getPostDescription(page)}
+        yoast={page.yoast_head_json}
+      />
       <h1
         className="display-4 text-center py-5"
         dangerouslySetInnerHTML={{ __html: page.title.rendered }}

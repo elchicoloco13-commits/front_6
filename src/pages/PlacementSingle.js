@@ -1,7 +1,11 @@
 import { useState, useEffect } from "react";
 import { useParams, Link } from "react-router-dom";
-
-const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
+import Seo, { getPostDescription } from "../components/Seo";
+import {
+  getWordPressTerm,
+  getWordPressTermsByTaxonomy,
+  wordpressUrl,
+} from "../services/wordpress";
 
 export default function PlacementSingle() {
   const { id } = useParams();
@@ -14,24 +18,27 @@ export default function PlacementSingle() {
     setLoading(true);
     setError(null);
 
-    fetch(`${API}/zodiac_placement/${id}?_embed`)
+    fetch(wordpressUrl(`zodiac_placement/${id}`, { _embed: true }))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
       })
       .then((data) => {
         setPlacement(data);
-        const terms = (data._embedded?.["wp:term"] || []).flat();
-        const elementTerm = terms.find((t) => t.taxonomy === "element");
+        const elementTerm = getWordPressTerm(data, "element");
 
         // Try tag lookup by slug
-        return fetch(`${API}/tags?slug=${data.slug}`)
+        return fetch(wordpressUrl("tags", { slug: data.slug }))
           .then((res) => res.json())
           .then((tagResults) => {
             if (tagResults.length > 0) {
               // Tag exists — fetch posts with its ID
               return fetch(
-                `${API}/posts?tags=${tagResults[0].id}&per_page=10&_embed`
+                wordpressUrl("posts", {
+                  tags: tagResults[0].id,
+                  per_page: 10,
+                  _embed: true,
+                })
               )
                 .then((res) => res.json())
                 .then((posts) => {
@@ -56,7 +63,11 @@ export default function PlacementSingle() {
         return;
       }
       return fetch(
-        `${API}/posts?element=${elementTerm.id}&per_page=10&_embed`
+        wordpressUrl("posts", {
+          element: elementTerm.id,
+          per_page: 10,
+          _embed: true,
+        })
       )
         .then((res) => res.json())
         .then(setRelatedPosts);
@@ -67,14 +78,19 @@ export default function PlacementSingle() {
   if (error) return <p>Error: {error}</p>;
   if (!placement) return <p>Not found.</p>;
 
-  const { title, content, _embedded } = placement;
-  const terms = (_embedded?.["wp:term"] || []).flat();
-  const elements = terms.filter((t) => t.taxonomy === "element");
-  const modalities = terms.filter((t) => t.taxonomy === "modality");
-  const purity = terms.find((t) => t.taxonomy === "purity");
+  const { title, content } = placement;
+  const elements = getWordPressTermsByTaxonomy(placement, "element");
+  const modalities = getWordPressTermsByTaxonomy(placement, "modality");
+  const purity = getWordPressTerm(placement, "purity");
 
   return (
     <div className="container py-5">
+      <Seo
+        title={placement.yoast_head_json?.title || title?.rendered}
+        description={getPostDescription(placement)}
+        yoast={placement.yoast_head_json}
+        type="article"
+      />
       <Link to="/placements">&larr; Back to all placements</Link>
 
       <h1

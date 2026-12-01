@@ -2,19 +2,18 @@ import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
+import { getWordPressTerm, wordpressUrl } from "../services/wordpress";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "./TextCarousel.css";
-
-const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
 
 export default function TextCarousel() {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${API}/posts?per_page=6&_embed`)
+    fetch(wordpressUrl("posts", { per_page: 6, _embed: true }))
       .then((res) => res.json())
       .then((data) => setPosts(Array.isArray(data) ? data : []))
       .catch(() => setPosts([]))
@@ -50,8 +49,7 @@ export default function TextCarousel() {
         }}
       >
         {posts.map((post) => {
-          const terms = (post._embedded?.["wp:term"] || []).flat();
-          const category = terms.find((t) => t.taxonomy === "category");
+          const category = getWordPressTerm(post, "category");
 
           return (
             <SwiperSlide key={post.id}>

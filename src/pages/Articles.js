@@ -1,8 +1,10 @@
 import { useState, useEffect, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
+import Pagination from "../components/shared/Pagination";
+import Seo from "../components/Seo";
+import { getWordPressTerms, wordpressUrl } from "../services/wordpress";
 import "./Articles.css";
 
-const API = "https://front6.edukacija.online/backend/wp-json/wp/v2";
 const PER_PAGE = 10;
 
 export default function Articles() {
@@ -21,8 +23,12 @@ export default function Articles() {
 
   useEffect(() => {
     Promise.all([
-      fetch(`${API}/categories?per_page=100`).then((r) => (r.ok ? r.json() : [])),
-      fetch(`${API}/tags?per_page=100`).then((r) => (r.ok ? r.json() : [])),
+      fetch(wordpressUrl("categories", { per_page: 100 })).then((r) =>
+        r.ok ? r.json() : []
+      ),
+      fetch(wordpressUrl("tags", { per_page: 100 })).then((r) =>
+        r.ok ? r.json() : []
+      ),
     ])
       .then(([cats, tgs]) => {
         setCategories(Array.isArray(cats) ? cats : []);
@@ -46,7 +52,7 @@ export default function Articles() {
     if (categoryId) params.set("categories", categoryId);
     if (tagId) params.set("tags", tagId);
 
-    fetch(`${API}/posts?${params.toString()}`)
+    fetch(wordpressUrl("posts", params))
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         setTotalPages(parseInt(res.headers.get("X-WP-TotalPages") || "1", 10));
@@ -67,6 +73,10 @@ export default function Articles() {
 
   return (
     <div className="articles-page">
+      <Seo
+        title="The Blog"
+        description="Essays on astrology, cognition, and the structure of personality."
+      />
       <div className="articles-container">
         {/* HEADER */}
         <header className="articles-header">
@@ -133,7 +143,7 @@ export default function Articles() {
         ) : (
           <div className="articles-grid">
             {posts.map((post, index) => {
-              const terms = (post._embedded?.["wp:term"] || []).flat();
+              const terms = getWordPressTerms(post);
               const postCategories = terms.filter(
                 (t) => t.taxonomy === "category"
               );
@@ -205,27 +215,13 @@ export default function Articles() {
         )}
 
         {/* PAGINATION */}
-        {totalPages > 1 && (
-          <nav className="articles-pagination">
-            <button
-              type="button"
-              disabled={page <= 1}
-              onClick={() => setPage((p) => Math.max(1, p - 1))}
-            >
-              ← Previous
-            </button>
-            <span className="page-info">
-              Page <strong>{page}</strong> of <strong>{totalPages}</strong>
-            </span>
-            <button
-              type="button"
-              disabled={page >= totalPages}
-              onClick={() => setPage((p) => p + 1)}
-            >
-              Next →
-            </button>
-          </nav>
-        )}
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          onChange={setPage}
+          className="articles-pagination"
+          pageInfoClassName="page-info"
+        />
       </div>
     </div>
   );
